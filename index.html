@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Byzantine Generals Problem</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 60px;
+            color: white;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        p, li {
+            font-size: 1.4em;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .animation-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .general {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #4CAF50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 4px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .general:hover {
+            transform: scale(1.1);
+        }
+
+        .general.traitor {
+            background: #f44336;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .message {
+            position: absolute;
+            width: 4px;
+            background: yellow;
+            transform-origin: top;
+            animation: sendMessage 2s infinite;
+            box-shadow: 0 0 10px yellow;
+        }
+
+        @keyframes sendMessage {
+            0% { opacity: 0; height: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; height: 200px; }
+        }
+
+        .comparison-table {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .comparison-card {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .blockchain-nodes {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .node {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            border: 3px solid white;
+            animation: float 3s ease-in-out infinite;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .node:nth-child(2) { animation-delay: 0.5s; }
+        .node:nth-child(3) { animation-delay: 1s; }
+        .node:nth-child(4) { animation-delay: 1.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .slide-number {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            font-size: 1.2em;
+            color: white;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        li:before {
+            content: "✓ ";
+            color: #4CAF50;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 10px;
+        }
+
+        .analogy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .analogy-card {
+            background: rgba(255,255,255,0.15);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            transition: transform 0.3s;
+        }
+
+        .analogy-card:hover {
+            transform: scale(1.05);
+        }
+
+        .quiz-option {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .quiz-option:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: white;
+        }
+
+        .quiz-option.correct {
+            background: #4CAF50;
+            border-color: white;
+        }
+
+        .quiz-option.wrong {
+            background: #f44336;
+            border-color: white;
+        }
+
+        .voting-demo {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 40px 0;
+        }
+
+        .voter {
+            text-align: center;
+        }
+
+        .vote-box {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            margin: 10px auto;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid white;
+        }
+
+        .vote-yes {
+            background: #4CAF50;
+        }
+
+        .vote-no {
+            background: #f44336;
+        }
+
+        .swiggy-demo {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 40px 0;
+        }
+
+        .delivery-icon {
+            font-size: 4em;
+            animation: moveRight 3s infinite;
+        }
+
+        @keyframes moveRight {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(100px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>🏰 The Byzantine Generals Problem</h1>
+            <h2>Understanding Trust in Blockchain</h2>
+            <div class="animation-container">
+                <div style="text-align: center; font-size: 5em;">
+                    ⚔️🛡️👑
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 1.6em; margin-top: 50px;">How do computers agree when some might be lying?</p>
+        </div>
+
+        <!-- Slide 2: The Story Setup -->
+        <div class="slide">
+            <h2>🏰 The Kingdom Under Attack</h2>
+            <div class="animation-container" style="position: relative; height: 500px;">
+                <div class="general" style="top: 50px; left: 50%;">👑</div>
+                <div class="general" style="top: 200px; left: 20%;">⚔️</div>
+                <div class="general" style="top: 200px; right: 20%;">⚔️</div>
+                <div class="general traitor" style="bottom: 100px; left: 30%;">😈</div>
+                <div class="general" style="bottom: 100px; right: 30%;">⚔️</div>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 4em;">🏰</div>
+            </div>
+            <ul>
+                <li>Generals surround the city from different directions</li>
+                <li>They cannot meet face-to-face</li>
+                <li>Must coordinate attack through messengers 🏇</li>
+                <li>Problem: Some generals might be TRAITORS! 😈</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: The Challenge -->
+        <div class="slide">
+            <h2>⚠️ The Challenge</h2>
+            <div class="animation-container">
+                <div style="text-align: center; width: 100%;">
+                    <div style="font-size: 3em; margin: 30px 0;">
+                        <span style="color: #4CAF50;">Attack! ⚔️</span> or <span style="color: #f44336;">Retreat! 🏃</span>
+                    </div>
+                    <div style="font-size: 2.5em; margin: 50px 0; color: #FFD700;">
+                        🤔 Who do we trust?
+                    </div>
+                </div>
+            </div>
+            <ul>
+                <li>All generals must make the SAME decision</li>
+                <li>If some attack and some retreat → DISASTER! 💥</li>
+                <li>Traitors send fake messages to confuse others</li>
+                <li>How can honest generals agree despite traitors?</li>
+            </ul>
+        </div>
+
+        <!-- Slide 4: Blockchain Connection -->
+        <div class="slide">
+            <h2>🔗 This is EXACTLY Like Blockchain!</h2>
+            <div class="comparison-table">
+                <div class="comparison-card">
+                    <h3 style="margin-bottom: 20px;">🏰 Byzantine Army</h3>
+                    <p>👑 Generals</p>
+                    <p>🏇 Messengers</p>
+                    <p>😈 Traitor</p>
+                    <p>📜 Final Plan</p>
+                </div>
+                <div class="comparison-card">
+                    <h3 style="margin-bottom: 20px;">⛓️ Blockchain</h3>
+                    <p>💻 Computers (Nodes)</p>
+                    <p>🌐 Internet Messages</p>
+                    <p>🔴 Hacked Node</p>
+                    <p>📦 Agreed Block</p>
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 1.6em; margin-top: 30px; color: #FFD700;">
+                Blockchain must agree on ONE correct version — even if some computers lie!
+            </p>
+        </div>
+
+        <!-- Slide 5: Why Trust is Hard -->
+        <div class="slide">
+            <h2>🤔 Why is Trust Hard in Blockchain?</h2>
+            <div class="blockchain-nodes">
+                <div class="node">🌍</div>
+                <div class="node">🌏</div>
+                <div class="node">🌎</div>
+                <div class="node" style="background: #f44336;">❌</div>
+            </div>
+            <ul>
+                <li>Computers are spread all around the world 🌍</li>
+                <li>Anyone can join — you don't know who's honest</li>
+                <li>Internet messages can be faked or delayed 📡</li>
+                <li>A hacker can pretend to be 100 fake computers! 🤖</li>
+            </ul>
+        </div>
+
+        <!-- Slide 6: Real-Life Analogy 1 -->
+        <div class="slide">
+            <h2>📱 Real-Life Example: WhatsApp Group</h2>
+            <div class="analogy-grid">
+                <div class="analogy-card">
+                    <h3 style="margin-bottom: 15px;">😊 Normal Group</h3>
+                    <p>Everyone shares the plan</p>
+                    <p>All agree on meeting time</p>
+                    <p>✅ Trust each other</p>
+                </div>
+                <div class="analogy-card">
+                    <h3 style="margin-bottom: 15px;">😈 With Troublemaker</h3>
+                    <p>One person sends wrong time</p>
+                    <p>Tells different people different things</p>
+                    <p>❌ Creates confusion</p>
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 1.5em; margin-top: 30px;">
+                How do you decide what's TRUE when someone is lying?
+            </p>
+        </div>
+
+        <!-- Slide 7: Real-Life Analogy 2 -->
+        <div class="slide">
+            <h2>🏏 Example: Cricket Team Captain</h2>
+            <div class="animation-container">
+                <div style="text-align: center; width: 100%;">
+                    <div style="font-size: 4em; margin: 20px 0;">🏏</div>
+                    <p style="font-size: 1.5em; margin: 20px 0;">
+                        Captain must decide: Bat first or Bowl first?
+                    </p>
+                    <p style="font-size: 1.3em; margin: 20px 0;">
+                        If coach says one thing, vice-captain says another...
+                    </p>
+                    <p style="font-size: 1.5em; color: #FFD700;">
+                        Who should captain trust? 🤔
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Swiggy Analogy -->
+        <div class="slide">
+            <h2>🍕 Example: Swiggy Food Delivery</h2>
+            <div class="swiggy-demo">
+                <div style="text-align: center;">
+                    <div style="font-size: 4em;">🏠</div>
+                    <p>You order food</p>
+                </div>
+                <div class="delivery-icon">🛵</div>
+                <div style="text-align: center;">
+                    <div style="font-size: 4em;">🍕</div>
+                    <p>Restaurant</p>
+                </div>
+            </div>
+            <ul>
+                <li>You trust the delivery person won't steal your food</li>
+                <li>Restaurant trusts you'll pay</li>
+                <li>Swiggy tracks everything so no one can lie!</li>
+                <li>Blockchain works the same way — it tracks who's honest 📝</li>
+            </ul>
+        </div>
+
+        <!-- Slide 9: The Solution - pBFT -->
+        <div class="slide">
+            <h2>✅ Solution: pBFT (Practical Byzantine Fault Tolerance)</h2>
+            <div class="animation-container">
+                <div style="text-align: center; width: 100%;">
+                    <p style="font-size: 1.8em; margin: 30px 0;">Imagine 10 generals (10 nodes):</p>
+                    <div style="font-size: 3em; margin: 30px 0;">
+                        ⚔️⚔️⚔️⚔️⚔️⚔️⚔️ <span style="color: #f44336;">😈😈😈</span>
+                    </div>
+                    <p style="font-size: 1.6em; color: #4CAF50; margin: 30px 0;">
+                        7 honest generals ≥ 2/3 majority = SAFE! ✓
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Voting Demo -->
+        <div class="slide">
+            <h2>🗳️ How pBFT Voting Works</h2>
+            <div class="voting-demo">
+                <div class="voter">
+                    <div class="vote-box vote-yes">✓</div>
+                    <p>Node 1</p>
+                </div>
+                <div class="voter">
+                    <div class="vote-box vote-yes">✓</div>
+                    <p>Node 2</p>
+                </div>
+                <div class="voter">
+                    <div class="vote-box vote-yes">✓</div>
+                    <p>Node 3</p>
+                </div>
+                <div class="voter">
+                    <div class="vote-box vote-no">✗</div>
+                    <p>Node 4</p>
+                </div>
+                <div class="voter">
+                    <div class="vote-box vote-yes">✓</div>
+                    <p>Node 5</p>
+                </div>
+            </div>
+            <ul>
+                <li>At least 2/3 must agree (67% majority)</li>
+                <li>Even if some are traitors, majority wins!</li>
+                <li>Decision is executed only when majority says YES</li>
+            </ul>
+        </div>
+
+        <!-- Slide 11: Pros and Cons -->
+        <div class="slide">
+            <h2>⚖️ pBFT: Pros and Cons</h2>
+            <div class="comparison-table">
+                <div class="comparison-card" style="border-color: #4CAF50;">
+                    <h3 style="margin-bottom: 20px; color: #4CAF50;">✅ Advantages</h3>
+                    <p>⚡ FAST — No waiting</p>
+                    <p>💚 Energy efficient — No mining</p>
+                    <p>🏢 Perfect for private organizations</p>
+                    <p>🔒 Secure if nodes are known</p>
+                </div>
+                <div class="comparison-card" style="border-color: #f44336;">
+                    <h3 style="margin-bottom: 20px; color: #f44336;">❌ Disadvantages</h3>
+                    <p>🐌 Slow with many nodes</p>
+                    <p>🚫 Not good for public blockchains</p>
+                    <p>📊 Voting among lakhs of computers is hard</p>
+                    <p>❌ Can't scale like Bitcoin</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Key Takeaways -->
+        <div class="slide">
+            <h2>🎯 Key Takeaways</h2>
+            <div class="animation-container">
+                <div style="width: 100%;">
+                    <ul style="font-size: 1.3em;">
+                        <li style="margin: 25px 0;">Byzantine Problem = How to trust when some lie</li>
+                        <li style="margin: 25px 0;">Blockchain = Digital version of general's problem</li>
+                        <li style="margin: 25px 0;">pBFT = Voting solution (2/3 majority wins)</li>
+                        <li style="margin: 25px 0;">Fast & efficient but not for huge public networks</li>
+                        <li style="margin: 25px 0;">Trust through mathematics, not through people!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Quiz Question 1 -->
+        <div class="slide">
+            <h2>📝 Quiz Time! Question 1</h2>
+            <p style="font-size: 1.6em; margin: 40px 0;">
+                If there are 10 nodes and 3 are traitors, how many honest nodes are needed for pBFT to work?
+            </p>
+            <div class="quiz-option" onclick="this.classList.add('correct')">
+                A) 7 nodes (2/3 majority) ✓
+            </div>
+            <div class="quiz-option" onclick="this.classList.add('wrong')">
+                B) 5 nodes (half)
+            </div>
+            <div class="quiz-option" onclick="this.classList.add('wrong')">
+                C) 9 nodes (all except one)
+            </div>
+            <div class="quiz-option" onclick="this.classList.add('wrong')">
+                D) 10 nodes (everyone)
+            </div>
+        </div>
+
+        <!-- Slide 14: Quiz Question 2 -->
+        <div class="slide">
+            <h2>📝 Quiz Time! Question 2</h2>
+            <p style="font-size: 1.6em; margin: 40px 0;">
+                Why is pBFT NOT used in Bitcoin?
+            </p>
+            <div class="quiz-option" onclick="this.classList.add('wrong')">
+                A) It's not secure
+            </div>
+            <div class="quiz-option" onclick="this.classList.add('wrong')">
+                B) It uses too much electricity
+            </div>
+            <div class="quiz-option" onclick="this.classList.add('correct')">
+                C) Too slow to vote among millions of nodes ✓
+            </div>
+            <div class="quiz-option" onclick="this.classList.add('wrong')">
+                D) It's too expensive
+            </div>
+        </div>
+
+        <!-- Slide 15: Thank You -->
+        <div class="slide">
+            <h1 style="text-align: center; margin-top: 150px;">🎉 Thank You!</h1>
+            <div class="animation-container">
+                <div style="text-align: center; font-size: 5em;">
+                    🏰⛓️💻
+                </div>
+            </div>
+            <h2 style="text-align: center;">Questions?</h2>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="previousSlide()">← Previous</button>
+        <button onclick="nextSlide()">Next →</button>
+    </div>
+
+    <div class="slide-number">
+        <span id="current-slide">1</span> / <span id="total-slides">15</span>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+        });
+    </script>
+</body>
+</html>
